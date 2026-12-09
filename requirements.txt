@@ -1,0 +1,21 @@
+torch>=2.1
+torchvision>=0.16
+transformers>=4.40
+scikit-learn>=1.3
+pandas>=2.0
+numpy
+matplotlib
+pillow
+requests
+beautifulsoup4
+fastapi>=0.110
+uvicorn[standard]
+python-multipart
+tabulate
+openpyxl
+scipy
+rembg[cpu]>=2.0
+google-genai>=1.0
+pytest
+httpx
+faster-whisper>=1.0     # speech in review videos (brings PyAV for reading video frames)

@@ -1,0 +1,25 @@
+# Python and environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# app data (accounts, audits) and datasets
+data/
+reports/
+
+# trained models: too big for GitHub, share them in a Release (step 7)
+runs/*
+!runs/results.md
+!runs/results.csv
+!runs/comparison.png
+*.pt
+*.pth
+*.safetensors
+*.onnx
+
+# misc
+*.zip
+.vscode/
+Thumbs.db

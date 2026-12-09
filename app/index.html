@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ListingLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#1D2B4F; --chambray:#E6ECF5; --paper:#F4F6FA; --card:#FFFFFF; --line:#D5DDEA;
+  --ink:#16203A; --muted:#5A6684; --mark:#D6246E; --ok:#1F7A55; --warn:#A4610E; --bad:#C0352B;
+  --hl:#FFE7A3; --focus:#3D6BE0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Source Sans 3",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+[data-theme=dark]{
+  --indigo:#0E1630; --chambray:#1B2747; --paper:#111A33; --card:#17223F; --line:#2A3961;
+  --ink:#E6ECF5; --muted:#9FAACB; --mark:#FF5C9A; --ok:#4CC28C; --warn:#F0B44C; --bad:#FF7A6E; --hl:#5A4A12; --focus:#8EA8FF;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:17px/1.5 var(--body);color:var(--ink);background:var(--paper)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,input,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header{background:var(--indigo);color:#F4F6FA}
+.bar{max-width:1180px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{font:700 22px/1 var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+nav.modes{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:10px}
+nav.modes button{border:0;background:none;color:#C9D3E8;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600}
+nav.modes button[aria-selected=true]{background:#F4F6FA;color:#1D2B4F}
+.spacer{flex:1}
+.brand{color:#F4F6FA;text-decoration:none}
+.portals{display:flex;gap:4px}
+.portals a{color:#C9D3E8;text-decoration:none;padding:8px 12px;border-radius:7px;font-weight:600}
+.portals a[aria-current=page]{color:#fff;background:rgba(255,255,255,.12)}
+.acct{display:flex;gap:8px;align-items:center;color:#C9D3E8;font-size:15px}
+.acct a,.acct button{color:#F4F6FA;border:1px solid rgba(255,255,255,.25);background:none;border-radius:8px;padding:6px 10px;text-decoration:none;cursor:pointer;font:inherit}
+.landing{max-width:1180px;margin:auto;padding:36px 24px 64px}
+.landing h1{font:700 clamp(32px,5vw,56px)/1.05 var(--display);letter-spacing:-.025em;margin:0 0 12px;max-width:18ch}
+.landing>p{color:var(--muted);max-width:60ch;margin:0 0 32px;font-size:19px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.door{border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:14px;text-decoration:none;min-height:340px;border:1px solid var(--line)}
+.door h2{font:700 30px/1.1 var(--display);margin:0;letter-spacing:-.015em}
+.door p{margin:0;max-width:44ch}
+.door ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.door .cta{margin-top:auto;align-self:flex-start;font-weight:600;padding:11px 18px;border-radius:10px}
+.door.shop{background:var(--card);color:var(--ink)}
+.door.shop .cta{background:var(--indigo);color:#F4F6FA}
+[data-theme=dark] .door.shop .cta{background:#3D5AA8}
+.door.sell{background:var(--indigo);color:#E6ECF5;border-color:var(--indigo)}
+[data-theme=dark] .door.sell{background:#22305A;border-color:#2A3961}
+.door.sell .cta{background:#F4F6FA;color:#1D2B4F}
+.door:hover .cta{text-decoration:underline}
+.limits{margin-top:28px;color:var(--muted);font-size:15px;max-width:72ch}
+.what{font:600 clamp(20px,2.4vw,26px)/1.35 var(--display);margin:6px 0 0}
+.diffs{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.diffs li{border-left:4px solid var(--bad);padding:4px 0 4px 12px}
+.diffs b{display:block}
+.advice{margin:18px 0 0;padding-left:20px;display:grid;gap:6px}
+@media (max-width:900px){.doors{grid-template-columns:1fr}}
+.icon-btn{border:1px solid rgba(255,255,255,.25);background:none;color:#F4F6FA;border-radius:8px;padding:7px 10px;cursor:pointer}
+.intro{max-width:1180px;margin:auto;padding:28px 24px 8px}
+.intro h1{font:700 clamp(28px,4vw,44px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px;max-width:22ch}
+.intro p{margin:0;color:var(--muted);max-width:62ch}
+
+/* layout */
+main{max-width:1180px;margin:auto;padding:20px 24px 56px;display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.inputs{position:sticky;top:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.seg button{border:0;background:none;padding:9px 6px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--chambray);color:var(--ink)}
+label.f{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input[type=text],input[type=url],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+textarea{resize:vertical;min-height:64px}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.drop{border:2px dashed var(--line);border-radius:12px;min-height:180px;display:grid;place-items:center;text-align:center;padding:14px;cursor:pointer;background:var(--paper);position:relative;overflow:hidden}
+.drop.drag{border-color:var(--focus);background:var(--chambray)}
+.drop img{max-height:240px;width:auto;margin:auto;border-radius:6px}
+.drop .empty{color:var(--muted)}
+.drop .empty b{color:var(--ink);display:block;font-size:17px}
+video{width:100%;border-radius:10px;background:#000;max-height:280px}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--indigo);color:#F4F6FA;width:100%;margin-top:16px}
+[data-theme=dark] .btn{background:#3D5AA8}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:15px}
+.choice{display:flex;gap:8px}
+.choice label{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 10px;cursor:pointer;font-size:15px}
+.choice input{margin-right:6px}
+
+/* results */
+.results{min-height:420px}
+.empty-state{display:grid;place-items:center;text-align:center;min-height:380px;color:var(--muted)}
+.empty-state h2{font:700 24px/1.2 var(--display);color:var(--ink);margin:0 0 6px}
+.verdict{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.verdict h2{font:700 30px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+.verdict.match h2{color:var(--ok)} .verdict.mismatch h2{color:var(--bad)} .verdict.unsure h2{color:var(--warn)}
+.score{margin-left:auto;text-align:right}
+.score b{font:700 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.score span{display:block;font-size:14px;color:var(--muted)} .score .was{display:inline;text-decoration:line-through;text-decoration-color:var(--mark)}
+.meter{height:10px;border-radius:6px;background:var(--chambray);margin:14px 0 4px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--bad);transition:width .9s cubic-bezier(.2,.8,.2,1),background .4s}
+.meter .th{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}
+.reason{background:var(--chambray);border-radius:10px;padding:12px 14px;margin-top:14px}
+
+/* the proof: title correction */
+.proof{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;background:var(--paper)}
+.proof .lbl{font-size:14px;color:var(--muted);margin:0 0 6px}
+.proof .t{font:500 clamp(20px,2.4vw,26px)/1.45 var(--display);letter-spacing:-.005em;word-break:break-word}
+.w{display:inline}
+.w.del{position:relative;color:var(--muted);background:var(--hl);border-radius:3px}
+.w.del::after{content:"";position:absolute;left:-2px;top:52%;height:3px;width:0;background:var(--mark);border-radius:2px;transition:width .45s ease-out}
+.w.del.struck::after{width:calc(100% + 4px)}
+.w.del.gone{display:none}
+.w.ins{color:var(--mark);font-weight:700}
+.caret{display:inline-block;width:2px;height:1em;background:var(--mark);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.edits{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:15px}
+.edits li{display:flex;gap:8px;align-items:baseline}
+.edits .k{font-weight:600;min-width:104px}
+.edits del{color:var(--bad)} .edits ins{color:var(--ok);text-decoration:none;font-weight:600}
+.proof .tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+h3{font:700 18px/1.25 var(--display);margin:0 0 10px}
+.photo{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.photo img{width:100%;aspect-ratio:1/1;object-fit:contain}
+.photo .heat{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.photo.show-heat .heat{opacity:1}
+.switch{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+.conf{font-variant-numeric:tabular-nums;white-space:nowrap}
+.low{color:var(--muted);font-size:14px}
+.tokens{line-height:2}
+.tok{padding:2px 5px;border-radius:5px;margin-right:2px}
+.issues{margin:14px 0 0;padding-left:20px}
+.foot{font-size:14px;color:var(--muted);margin-top:18px}
+
+/* create mode */
+.compare{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;aspect-ratio:1/1;user-select:none}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare .after{clip-path:inset(0 0 0 50%)}
+.compare .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--mark);transform:translateX(-1px);pointer-events:none}
+.compare .tag{position:absolute;bottom:10px;padding:3px 8px;border-radius:6px;font-size:13px;background:rgba(22,32,58,.75);color:#fff}
+.compare input{position:absolute;inset:auto 0 0 0;width:100%;opacity:0;height:100%;cursor:ew-resize}
+.formats{display:grid;gap:8px;margin-top:12px}
+.formats a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;text-decoration:none;color:var(--ink);font-size:15px}
+.formats a:hover{background:var(--chambray)}
+.listing h2{font:700 24px/1.25 var(--display);margin:0 0 12px;letter-spacing:-.01em}
+.listing ul{padding-left:20px;margin:0 0 12px}
+.listing p{margin:0 0 12px;max-width:68ch}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:600}
+.badge.match{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.mismatch{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.badge.unsure{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+
+.vnote{border-left:4px solid;padding:6px 0 6px 12px;margin:0 0 12px;font-weight:600;font-size:15px}
+.vnote.match{border-color:var(--ok);color:var(--ok)} .vnote.mismatch{border-color:var(--bad);color:var(--bad)} .vnote.unsure{border-color:var(--warn);color:var(--warn)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:16px}
+dt{color:var(--muted)}
+
+/* history */
+.history{max-width:1180px;margin:0 auto 56px;padding:0 24px}
+.history ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.history li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+.history img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px;flex:none}
+.history .h-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.loading{display:grid;place-items:center;min-height:380px;text-align:center;color:var(--muted)}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--chambray);border-top-color:var(--mark);animation:sp 0.9s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:12px 14px;border-radius:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--indigo);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media (max-width:900px){main{grid-template-columns:1fr}.inputs{position:static}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/static/ui.css">
+<link rel="stylesheet" href="/static/theme.css">
+</head>
+<body data-page="home">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header>
+  <div class="bar">
+    <a class="brand" href="/" aria-label="ListingLens home">
+      <svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="7.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.7 16.7 23 23" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M11 6.4l1.2 3.4 3.4 1.2-3.4 1.2L11 15.6l-1.2-3.4-3.4-1.2 3.4-1.2z" class="logo-spark"/></svg>
+      ListingLens
+    </a>
+    <nav class="modes" role="tablist" aria-label="Mode">
+      <button role="tab" id="tab-create" aria-selected="true" aria-controls="view">Create a listing</button>
+      <button role="tab" id="tab-check" aria-selected="false" aria-controls="view">Check my listing</button>
+    </nav>
+    <div class="spacer"></div>
+    <nav class="portals" aria-label="Portal"><a href="/shop" id="p-shop">For shoppers</a><a href="/sell" id="p-sell">For sellers</a></nav>
+    <span id="acct" class="acct"></span>
+    <button class="icon-btn" id="theme" aria-label="Switch to dark theme">Dark</button>
+  </div>
+</header>
+
+<section class="landing" id="landing" hidden>
+  <h1><span class="hl-a">Check a listing</span> before you <span class="hl-b">trust it</span></h1>
+  <p>One model reads the product photo, another reads the description, and together they catch listings where the two don't agree.</p>
+  <div class="doors">
+    <a class="door shop" href="/shop" data-tilt>
+      <h2>I'm shopping</h2>
+      <p>Paste a product link and get one verdict: is it what it claims to be, and is it worth buying?</p>
+      <ul><li>Does the photo match the title? Checked by our trained model</li>
+          <li>What reviews really say about size, quality and colour, plus suspicious reviews</li>
+          <li>Is the photo real or AI-generated? Is the price sensible?</li>
+          <li>Photograph the item you received and compare it with what you ordered</li></ul>
+      <span class="cta">Check a listing</span>
+    </a>
+    <a class="door sell" href="/sell" data-tilt>
+      <h2>I'm selling</h2>
+      <p>Turn a product photo into a listing, and catch mistakes in your listings before customers do.</p>
+      <ul><li>Clean listing photos in marketplace sizes, with the product's real colours kept</li>
+          <li>A title, bullet points and description written from the photo</li>
+          <li>A quality score out of 100 with fixes, competitor and claim checks</li>
+          <li>Image Studio: styled photos, scene backgrounds and infographics from your real photo</li>
+          <li>Competitor tracking with price and stock alerts, and bulk audits from a spreadsheet</li></ul>
+      <span class="cta">Open the seller dashboard</span>
+    </a>
+  </div>
+  <p class="limits">What this checks: whether the product type, colour and gender in the photo agree with the listing. Review and AI-photo checks give guidance with reasons, never a guarantee. What it can't check: whether a branded product is original or a copy, or material and quality you can only feel in person. Trained on fashion products (clothing, footwear, bags, watches, accessories).</p>
+</section>
+
+<section class="intro" id="intro"></section>
+
+<main id="view">
+  <section class="panel inputs" aria-label="Input">
+    <div class="seg" role="group" aria-label="Photo source" id="sources"></div>
+    <div id="source-body"></div>
+    <div id="mode-fields"></div>
+    <button class="btn" id="go"></button>
+  </section>
+  <section class="panel results" id="out" aria-live="polite"></section>
+</main>
+
+<section class="history" id="history-wrap" hidden>
+  <h3>Recent</h3>
+  <ol id="history"></ol>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const FIELD = {articleType:'Product type', baseColour:'Colour', gender:'Gender'};
+const state = {mode:'check', source:'upload', file:null, preview:null, stream:null, config:{}};
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t; $('#theme').textContent=t==='dark'?'Light':'Dark';
+  $('#theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`); try{localStorage.setItem('lc-theme',t)}catch(e){}}
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+try{setTheme(localStorage.getItem('lc-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){}
+
+/* ---------- modes ---------- */
+const MODES = {
+  shop:{h:'Is this listing what it claims to be?', p:'Paste a product link, or add the photo and the description you were shown. You can also photograph the item you received. The checker tells you whether the photo and the description agree, and what to ask the seller if they don\'t.',
+         sources:[['link','Product link'],['upload','Photo'],['camera','Camera']], go:'Check this listing'},
+  check:{h:'Check my listing before it goes live', p:'Add your product photo and title. The model compares the two, explains what disagrees and corrects the title, so customers see a listing that matches the product.',
+         sources:[['upload','Upload'],['camera','Camera'],['link','Link']], go:'Check listing'},
+  create:{h:'Turn a photo into a listing', p:'Take or upload a photo of the product. The background is cleaned up without changing the product, and a title, bullet points and description are written from what the model sees, then checked by the same model.',
+         sources:[['upload','Upload'],['camera','Camera']], go:'Create listing'}
+};
+function setMode(m){
+  state.mode=m; $('#tab-check').setAttribute('aria-selected',m==='check'); $('#tab-create').setAttribute('aria-selected',m==='create');
+  if(m==='shop' && state.source==='upload' && !state.file) state.source='link';
+  $('#intro').innerHTML=`<h1>${MODES[m].h}</h1><p>${MODES[m].p}</p>`;
+  $('#sources').innerHTML=MODES[m].sources.map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="false">${l}</button>`).join('');
+  $('#sources').style.gridTemplateColumns=`repeat(${MODES[m].sources.length},1fr)`;
+  $('#sources').querySelectorAll('button').forEach(b=>b.onclick=()=>setSource(b.dataset.src));
+  $('#mode-fields').innerHTML = m==='shop'
+    ? `<div id="title-field"><label class="f" for="title">Title or description from the listing</label><input id="title" type="text" placeholder="e.g. Puma Men Black Running Shoes" autocomplete="off">
+       <p class="hint">Checking an item you received? Use the title of what you ordered.</p></div>`
+    : m==='check'
+    ? `<div id="title-field"><label class="f" for="title">Product title</label><input id="title" type="text" placeholder="e.g. Puma Men Black Running Shoes" autocomplete="off"></div>`
+    : `<label class="f" for="hints">Brand and notes <span class="low">(optional)</span></label>
+       <textarea id="hints" placeholder="brand: Red Tape&#10;genuine leather, cushioned insole"></textarea>
+       <p class="hint">Only what you write here is used for brand and material. Nothing is guessed.</p>
+       <span class="f" style="display:block;font-weight:600;margin:14px 0 6px">Background</span>
+       <div class="choice" role="radiogroup" aria-label="Background">
+         <label><input type="radio" name="style" value="white" checked>Pure white</label>
+         <label><input type="radio" name="style" value="studio">Soft studio</label></div>`;
+  $('#go').textContent=MODES[m].go;
+  if(!MODES[m].sources.some(([k])=>k===state.source)) state.source=MODES[m].sources[0][0];
+  setSource(state.source); emptyState();
+}
+$('#tab-check').onclick=()=>setMode('check'); $('#tab-create').onclick=()=>setMode('create');
+
+/* ---------- sources: upload / camera / link ---------- */
+function stopCamera(){ if(state.stream){state.stream.getTracks().forEach(t=>t.stop()); state.stream=null;} }
+function setSource(src){
+  stopCamera(); state.source=src;
+  $('#sources').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===src));
+  const tf=$('#title-field'); if(tf) tf.hidden = src==='link';
+  const body=$('#source-body');
+  if(src==='link'){ body.innerHTML=`<label class="f" for="url" style="margin-top:0">Product page link</label><input id="url" type="url" placeholder="https://…">
+      <p class="hint">Some marketplaces block automated access. If this fails, upload the photo and title instead.</p>`; return; }
+  if(src==='upload'){
+    body.innerHTML=`<div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a product photo">
+        ${state.preview?`<img src="${state.preview}" alt="Selected product photo">`:`<div class="empty"><b>Drop a photo here</b>or click to choose a file</div>`}
+      </div><input type="file" id="file" accept="image/*" hidden>
+      <p class="hint">JPG, PNG or WEBP, up to 12 MB.</p>`;
+    const drop=$('#drop'), file=$('#file');
+    drop.onclick=()=>file.click(); drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+    file.onchange=()=>file.files[0]&&pick(file.files[0]);
+    drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}; drop.ondragleave=()=>drop.classList.remove('drag');
+    drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag'); e.dataTransfer.files[0]&&pick(e.dataTransfer.files[0])};
+    return;
+  }
+  // camera
+  body.innerHTML=`<video id="cam" playsinline muted aria-label="Camera preview"></video>
+    <div class="row"><button type="button" class="btn ghost" id="snap">Take photo</button><button type="button" class="btn ghost" id="flip">Switch camera</button></div>
+    <input type="file" id="capture" accept="image/*" capture="environment" hidden>
+    <p class="hint" id="cam-hint">Place the product in the middle, on a plain surface if you can.</p>`;
+  let facing='environment';
+  const start=async()=>{ stopCamera();
+    try{ state.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920}}}); const v=$('#cam'); v.srcObject=state.stream; await v.play(); }
+    catch(e){ // no camera access (e.g. phone over plain http): fall back to the phone's own camera app
+      $('#cam').hidden=true; $('#flip').hidden=true; $('#snap').textContent='Open camera';
+      $('#snap').onclick=()=>$('#capture').click(); $('#cam-hint').textContent='Camera preview isn\'t available here, so your device\'s camera app will open instead.'; } };
+  $('#capture').onchange=()=>{ if($('#capture').files[0]){ pick($('#capture').files[0]); setSource('upload'); } };
+  $('#snap').onclick=()=>{ const v=$('#cam'); if(!v.videoWidth) return; const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0); c.toBlob(b=>{ pick(new File([b],'camera.jpg',{type:'image/jpeg'})); setSource('upload'); toast('Photo taken'); },'image/jpeg',0.92); };
+  $('#flip').onclick=()=>{ facing = facing==='environment'?'user':'environment'; start(); };
+  if(navigator.mediaDevices?.getUserMedia) start(); else $('#capture').click();
+}
+function pick(f){ state.file=f; if(state.preview) URL.revokeObjectURL(state.preview); state.preview=URL.createObjectURL(f); if(state.source==='upload') setSource('upload'); }
+
+/* ---------- requests ---------- */
+let busy=false;
+async function api(path, opts){ const r=await fetch(path,opts); if(r.status===401){ location.href='/login?next='+encodeURIComponent(location.pathname)+'&role=shopper'; throw new Error('Please log in.'); } let j={}; try{j=await r.json()}catch(e){}
+  if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:`Request failed (${r.status})`); return j; }
+function loading(msg){ $('#out').innerHTML=`<div class="loading"><div><div class="spin" aria-hidden="true"></div><p>${msg}</p></div></div>`; }
+function fail(e){ $('#out').innerHTML=`<p class="error" role="alert">${esc(e.message)}</p>`; }
+function emptyState(){ $('#out').innerHTML = state.mode==='shop'
+  ? `<div class="empty-state"><div><h2>Nothing checked yet</h2><p>Paste a product link, or add a photo and the listing's title, then press Check this listing.</p></div></div>`
+  : state.mode==='check'
+  ? `<div class="empty-state"><div><h2>No listing checked yet</h2><p>Add a product photo and its title, then press Check listing.</p></div></div>`
+  : `<div class="empty-state"><div><h2>No listing created yet</h2><p>Add a product photo, then press Create listing.</p></div></div>`; }
+
+$('#go').onclick=async()=>{
+  if(busy) return;
+  try{
+    if(state.mode==='check' || state.mode==='shop'){
+      const shop = state.mode==='shop', render = shop ? renderShop : renderCheck;
+      if(state.source==='link'){ const u=$('#url').value.trim(); if(!u) throw new Error('Paste a product page link first.');
+        busy=true; $('#go').disabled=true; loading('Reading the product page and checking the listing…');
+        const r=await api('/check-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,explain:true})});
+        await render(r, r.image_url, r.title);
+      } else { const t=$('#title').value.trim();
+        if(!state.file) throw new Error('Choose or take a product photo first.'); if(!t) throw new Error(shop?'Enter the title or description from the listing.':'Enter the product title.');
+        busy=true; $('#go').disabled=true; loading(shop?'Separating the product from its background and checking it against the listing. This takes a few seconds.':'Checking the listing…');
+        const fd=new FormData(); fd.append('image',state.file); fd.append('title',t); fd.append('explain','true');
+        if(shop) fd.append('clean_photo','true');   // shoppers' photos are real-world shots: isolate the product first
+        const r=await api('/check',{method:'POST',body:fd});
+        await render(r, r.checked_image?`data:image/jpeg;base64,${r.checked_image}`:state.preview, t);
+      }
+    } else {
+      if(!state.file) throw new Error('Choose or take a product photo first.');
+      busy=true; $('#go').disabled=true; loading('Cleaning up the photo and writing the listing. This takes about 5–20 seconds on a laptop.');
+      const fd=new FormData(); fd.append('image',state.file); fd.append('hints',$('#hints').value);
+      fd.append('style',document.querySelector('input[name=style]:checked').value);
+      const r=await api('/generate',{method:'POST',body:fd}); renderCreate(r);
+    }
+  }catch(e){ fail(e); } finally{ busy=false; $('#go').disabled=false; }
+};
+
+/* ---------- check results ---------- */
+function wordDiff(a,b){ // LCS over words, case-insensitive -> [{t,op:'keep'|'del'|'ins'}]
+  const A=a.split(/\s+/).filter(Boolean), B=b.split(/\s+/).filter(Boolean), n=A.length, m=B.length;
+  const L=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j]=A[i].toLowerCase()===B[j].toLowerCase()?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[]; let i=0,j=0;
+  while(i<n&&j<m){ if(A[i].toLowerCase()===B[j].toLowerCase()){out.push({t:B[j],op:'keep'});i++;j++;}
+    else if(L[i+1][j]>=L[i][j+1]) out.push({t:A[i++],op:'del'}); else out.push({t:B[j++],op:'ins'}); }
+  while(i<n) out.push({t:A[i++],op:'del'}); while(j<m) out.push({t:B[j++],op:'ins'}); return out;
+}
+function countTo(el, from, to, ms=900){ if(reduced){el.textContent=(to*100).toFixed(1)+'%';return;}
+  const t0=performance.now(); const f=now=>{const k=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-k,3);
+    el.textContent=((from+(to-from)*e)*100).toFixed(1)+'%'; if(k<1) requestAnimationFrame(f);}; requestAnimationFrame(f); }
+function setMeter(score, th){ const i=$('#meter-fill'); i.style.width=(score*100)+'%'; i.style.background=score>=th?'var(--ok)':'var(--bad)'; }
+
+async function renderCheck(r, imgSrc, title){
+  const st=r.status, a=r.predicted_attributes, ex=r.explanation;
+  const heading={match:'Photo and title match',mismatch:'Photo and title don\'t match',unsure:'Not sure'}[st];
+  let h=`<div class="verdict ${st}"><h2>${heading}</h2>
+      <div class="score"><b id="score">${(r.match_score*100).toFixed(1)}%</b><span id="score-lbl">match score</span></div></div>
+    <div class="meter" aria-hidden="true"><i id="meter-fill"></i><span class="th" style="left:${r.threshold*100}%"></span></div>
+    <p class="hint">The line marks the decision threshold (${(r.threshold*100).toFixed(1)}%).</p>`;
+  if(r.reason) h+=`<p class="reason">${esc(r.reason)}</p>`;
+  h+=`<div class="proof"><p class="lbl">${r.suggested_title?'Title, corrected':'Title'}</p><div class="t" id="proof">${esc(title||'')}</div>
+      <ul class="edits" id="edits" hidden></ul><div class="tools" id="proof-tools" hidden>
+      <button type="button" class="btn ghost" id="copy-fix">Copy corrected title</button>
+      <button type="button" class="btn ghost" id="replay">Replay correction</button></div></div>`;
+  if(r.conflicts?.length && !r.suggested_title) h+=`<ul class="issues">${r.conflicts.map(c=>`<li>${esc(c.message)}</li>`).join('')}</ul>`;
+  h+=`<div class="grid2"><div><h3>The photo</h3>
+        <div class="photo" id="photo">${imgSrc?`<img src="${esc(imgSrc)}" alt="Product photo">`:''}
+          ${ex?`<img class="heat" src="data:image/png;base64,${ex.heatmap_png_base64}" alt="Heatmap of where the model looked">`:''}</div>
+        ${ex?`<label class="switch"><input type="checkbox" id="heat-toggle"> Show where the model looked</label>`:''}</div>
+      <div><h3>What the model sees in the photo</h3><table><tr><th>Detail</th><th>Prediction</th><th>Confidence</th></tr>
+        ${Object.entries(a).map(([k,v])=>{ const fam=k==='articleType'&&v.family&&v.family_confidence>v.confidence;
+          return `<tr><td>${FIELD[k]||k}</td><td>${esc(v.value)}${v.label?'':' <span class="low">(not sure)</span>'}</td>
+            <td class="conf">${(v.confidence*100).toFixed(0)}%${fam?`<br><span class="low">${esc(v.family)}: ${(v.family_confidence*100).toFixed(0)}%</span>`:''}</td></tr>`}).join('')}
+        </table>
+        ${ex?`<h3 style="margin-top:18px">Title words the decision rested on</h3><p class="tokens">${ex.token_importance.map(([w,s])=>
+          `<span class="tok" style="background:color-mix(in srgb,var(--mark) ${Math.round(s*55)}%,transparent)">${esc(w)}</span>`).join('')}</p>`:''}
+      </div></div>
+    <p class="foot">Checked in ${r.latency_ms} ms${r.photo_check?` · photo background check ${r.photo_check.passed?'passed':'failed'}`:''}</p>`;
+  $('#out').innerHTML=h;
+  const tg=$('#heat-toggle'); if(tg) tg.onchange=()=>$('#photo').classList.toggle('show-heat',tg.checked);
+  requestAnimationFrame(()=>setMeter(r.match_score, r.threshold));
+  saveHistory({mode:'check', title:title, status:st, score:r.match_score, img:imgSrc});
+  if(r.suggested_title){ await sleep(500); await playCorrection(title, r);
+    $('#replay').onclick=()=>playCorrection(title, r);
+    $('#copy-fix').onclick=()=>copy(r.suggested_title,'Corrected title copied'); }
+}
+
+async function playCorrection(original, r){
+  const box=$('#proof'), ops=wordDiff(original, r.suggested_title);
+  $('#proof-tools').hidden=true; $('#edits').hidden=true; setMeter(r.match_score, r.threshold);
+  const hd=document.querySelector('.verdict h2'); if(hd){ hd.textContent='Photo and title don\'t match'; hd.parentElement.className='verdict mismatch'; }
+  $('#score').textContent=(r.match_score*100).toFixed(1)+'%'; $('#score-lbl').textContent='match score';
+  box.innerHTML=ops.map((o,i)=>o.op==='ins'?`<span class="w ins" data-i="${i}" data-t="${esc(o.t)}"></span>`:`<span class="w ${o.op}">${esc(o.t)}</span>`).join(' ');
+  const dels=[...box.querySelectorAll('.w.del')];
+  for(const d of dels){ await sleep(260); d.classList.add('struck'); }       // 1. strike the wrong words
+  await sleep(800);
+  for(const d of dels){ d.classList.add('gone'); }
+  await sleep(250);                            // 2. remove them
+  for(const s of box.querySelectorAll('.w.ins')){                              // 3. type the new words
+    const t=s.dataset.t; const caret=document.createElement('span'); caret.className='caret';
+    for(let k=1;k<=t.length;k++){ s.textContent=t.slice(0,k); s.appendChild(caret); await sleep(75); }
+    caret.remove(); await sleep(120);
+  }
+  box.innerHTML=ops.filter(o=>o.op!=='del').map(o=>`<span class="w ${o.op}">${esc(o.t)}</span>`).join(' ');
+  const hd2=document.querySelector('.verdict h2'); if(hd2 && r.fixed_score>=r.threshold){ hd2.textContent='Fixed: photo and title now match'; hd2.parentElement.className='verdict match'; }
+  if(r.fixed_score!=null){ countTo($('#score'), r.match_score, r.fixed_score); setMeter(r.fixed_score, r.threshold);
+    $('#score-lbl').innerHTML=`after the fix <span class="was">(was ${(r.match_score*100).toFixed(1)}%)</span>`; }
+  $('#edits').innerHTML=r.edits.map(e=>`<li><span class="k">${FIELD[e.field]||e.field}</span><span>${e.from?`<del>${esc(e.from)}</del> to `:'added '}<ins>${esc(e.to)}</ins><br><span class="low">${esc(e.reason)}</span></span></li>`).join('');
+  $('#edits').hidden=false; $('#proof-tools').hidden=false;
+}
+
+/* ---------- shopper results ---------- */
+function describe(a){ const g=a.gender.label&&a.gender.label!=='Unisex'?a.gender.label+"'s":'', c=a.baseColour.label||'', t=a.articleType.label||'';
+  return t ? [c, g ? `${g.toLowerCase()}` : '', t.toLowerCase()].filter(Boolean).join(' ').replace(/^./,x=>x.toUpperCase()) : ''; }
+async function renderShop(r, imgSrc, title){
+  const st=r.status, a=r.predicted_attributes, ex=r.explanation, seen=describe(a);
+  const head={match:'The photo matches the description',mismatch:'The photo doesn\'t match the description',unsure:'We can\'t tell from this photo'}[st];
+  let h=`<div class="verdict ${st}"><h2>${head}</h2>
+      <div class="score"><b>${(r.match_score*100).toFixed(0)}%</b><span>match confidence</span></div></div>`;
+  if(st==='unsure') h+=`<p class="reason">${esc(r.reason)} A clear photo of just the product, from the front, works best.</p>`;
+  h+=`<div class="grid2"><div><h3>The photo</h3>
+        <div class="photo" id="photo">${imgSrc?`<img src="${esc(imgSrc)}" alt="Product photo that was checked">`:''}
+          ${ex?`<img class="heat" src="data:image/png;base64,${ex.heatmap_png_base64}" alt="Heatmap of what the checker looked at">`:''}</div>
+        ${ex?`<label class="switch"><input type="checkbox" id="heat-toggle"> Show what the checker looked at</label>`:''}
+        ${r.checked_image?`<p class="hint">The background was removed so only the product was compared.</p>`:''}</div>
+      <div><h3>The listing says</h3><p class="what">${esc(title)}</p>
+        ${seen?`<h3 style="margin-top:20px">The photo shows</h3><p class="what">${esc(seen)}</p>`:''}`;
+  if(st==='mismatch'){
+    h+= r.conflicts?.length
+      ? `<ul class="diffs">${r.conflicts.map(c=>`<li><b>${FIELD[c.field]}</b>${c.title_says?`The listing says “${esc(c.title_says)}”, but the photo shows ${esc(c.photo_shows.toLowerCase())}.`:`The listing doesn't say, but the photo shows ${esc(c.photo_shows.toLowerCase())}.`}</li>`).join('')}</ul>`
+      : `<p class="reason">The photo and description don't fit together overall, but no single detail stands out clearly.</p>`;
+  }
+  h+=`</div></div><h3 style="margin-top:24px">What to do</h3><ul class="advice">${shopAdvice(st, r)}</ul>
+    <p class="foot">This checks whether the photo and description agree on product type, colour and gender. It can't tell whether a branded product is original or a copy, whether the seller is trustworthy, or anything about material, size and quality.</p>`;
+  $('#out').innerHTML=h;
+  const tg=$('#heat-toggle'); if(tg) tg.onchange=()=>$('#photo').classList.toggle('show-heat',tg.checked);
+  saveHistory({mode:'shop', title:title, status:st, score:r.match_score, img:imgSrc});
+}
+function shopAdvice(st, r){
+  const li=x=>`<li>${x}</li>`;
+  if(st==='mismatch'){
+    const n=(r.conflicts||[]).map(c=>({articleType:'product type',baseColour:'colour',gender:'fit (men\'s or women\'s)'})[c.field]);
+    const list=n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];
+    return [li(n.length?`Before buying, ask the seller to confirm the ${list} of the item you'll receive.`:'Before buying, ask the seller whether the photo shows the exact item being sold.'),
+            li('Compare with photos in customer reviews, which show the item people actually received.'),
+            li('If this is an item you already received, keep this photo. A product that doesn\'t match its listing is usually grounds for a return or replacement.')].join('');
+  }
+  if(st==='unsure') return [li('Try another photo: just the product, front-on, filling most of the frame.'), li('Or paste the product link so the checker uses the seller\'s own photo.')].join('');
+  return [li('The basics agree. Still check the size chart, material and return policy before you buy.'),
+          li('For branded products, buy from the brand\'s official store or a seller the marketplace marks as authorised: this check can\'t spot copies.')].join('');
+}
+
+/* ---------- create results ---------- */
+function renderCreate(r){
+  const L=r.listing, v=r.validation, before=state.preview;
+  const after=r.images?`data:image/jpeg;base64,${r.images.square}`:before;
+  const vText={match:'Our model agrees this title matches the photo',mismatch:'Our model thinks this title doesn\'t match the photo: review it before publishing',
+               unsure:'Our model couldn\'t confirm this title: review it before publishing'}[v?.status]||'';
+  let h=`<div class="grid2" style="margin-top:0"><div><h3>Photo, before and after</h3>
+      <div class="compare" id="cmp"><img src="${before}" alt="Original photo"><img class="after" src="${after}" alt="Cleaned-up photo">
+        <span class="handle" id="cmp-h"></span><span class="tag" style="left:10px">Before</span><span class="tag" style="right:10px">After</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the original and cleaned-up photo" id="cmp-r"></div>
+      ${r.images?`<div class="formats">${Object.keys(r.images).map(k=>`<a download="listing-photo-${k}.jpg" href="data:image/jpeg;base64,${r.images[k]}"><span>${esc(r.labels[k])}</span><span>Download</span></a>`).join('')}</div>
+        <p class="hint">${r.stats.colour_preserved?'The product\'s colours were kept as they are.':'Note: the light fix changed the product\'s colour balance slightly. Compare before publishing.'}</p>`:''}
+    </div>
+    <div class="listing"><h3>Listing</h3>
+      ${v?`<p class="vnote ${v.status}">${esc(vText)}</p>`:''}
+      <h2>${esc(L.title)}</h2>
+      ${L.bullets.length?`<ul>${L.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+      <p>${esc(L.description)}</p>
+      ${Object.values(L.attributes||{}).some(Boolean)?`<dl>${Object.entries(L.attributes).filter(([,x])=>x).map(([k,x])=>`<dt>${esc(k.replace(/_/g,' ').replace(/^\w/,c=>c.toUpperCase()))}</dt><dd style="margin:0">${esc(x)}</dd>`).join('')}</dl>`:''}
+      ${L.uncertain?.length?`<p class="reason" style="margin-top:14px">Check before publishing: ${esc(L.uncertain.join(', '))}. These can't be confirmed from the photo.</p>`:''}
+      ${L.disagreement?`<p class="reason">${esc(L.disagreement)}</p>`:''}
+      <div class="row" style="flex-wrap:wrap"><button type="button" class="btn ghost" id="copy-l">Copy listing</button>
+        <button type="button" class="btn ghost" id="dl-l">Download as text</button>
+        <button type="button" class="btn ghost" id="to-check">Check this title</button></div>
+      <p class="foot">Written by ${L.engine==='gemini'?`Gemini (${esc(L.model)}), grounded on our model's predictions`:'the offline template. Set GEMINI_API_KEY for fuller listings'} · ${(r.latency_ms/1000).toFixed(1)} s</p>
+    </div></div>`;
+  $('#out').innerHTML=h;
+  const rg=$('#cmp-r'); rg.oninput=()=>{ $('#cmp .after').style.clipPath=`inset(0 0 0 ${rg.value}%)`; $('#cmp-h').style.left=rg.value+'%'; };
+  $('#copy-l').onclick=()=>copy(r.listing_text,'Listing copied');
+  $('#dl-l').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([r.listing_text],{type:'text/plain;charset=utf-8'})); a.download='listing.txt'; a.click(); };
+  $('#to-check').onclick=()=>{ setMode('check'); $('#title').value=L.title; toast('Title added. Press Check listing.'); };
+  saveHistory({mode:'create', title:L.title, status:v?.status, score:v?.match_score, img:after});
+}
+
+/* ---------- history, copy, toast ---------- */
+async function thumb(src){ if(!src) return null; return new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous';
+  im.onload=()=>{ try{ const c=document.createElement('canvas'), s=96/Math.max(im.width,im.height); c.width=im.width*s; c.height=im.height*s;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.7)); }catch(e){res(null)} }; im.onerror=()=>res(null); im.src=src; }); }
+async function saveHistory(item){ try{ item.img=await thumb(item.img); item.at=Date.now();
+  const h=JSON.parse(localStorage.getItem(HKEY)||'[]'); h.unshift(item); localStorage.setItem(HKEY,JSON.stringify(h.slice(0,12))); }catch(e){} drawHistory(); }
+function drawHistory(){ let h=[]; try{h=JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){}
+  $('#history-wrap').hidden=!h.length;
+  const word={match:'Match',mismatch:'Mismatch',unsure:'Not sure'};
+  $('#history').innerHTML=h.map(x=>`<li>${x.img?`<img src="${x.img}" alt="">`:''}<div><div class="h-t">${esc(x.title)}</div>
+    <span class="badge ${x.status||''}">${x.mode==='create'?'Created':'Checked'}${x.status?': '+word[x.status]:''}</span></div></li>`).join(''); }
+async function copy(t,msg){ try{ await navigator.clipboard.writeText(t); toast(msg);}catch(e){ toast('Copying isn\'t allowed here. Select the text instead.'); } }
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ---------- account ---------- */
+(async()=>{ try{ const r=await fetch('/api/me'); const {user}=await r.json(); const a=$('#acct');
+  if(user){ a.innerHTML=`<span>${esc(user.name)}</span>${user.role==='seller'&&PORTAL!=='sell'?'<a href="/sell">Seller dashboard</a>':''}<button type="button" id="logout">Log out</button>`;
+    $('#logout').onclick=async()=>{ await fetch('/api/logout',{method:'POST'}); location.href='/'; }; }
+  else a.innerHTML='<a href="/login">Log in</a><a href="/login?mode=signup">Sign up</a>';
+}catch(e){} })();
+/* ---------- portals ---------- */
+const PORTAL = location.pathname.replace(/\/+$/,'').endsWith('/shop') ? 'shop' : location.pathname.replace(/\/+$/,'').endsWith('/sell') ? 'sell' : null;
+const HKEY = 'lc-history-' + (PORTAL||'home');
+document.querySelector('nav.modes').hidden = PORTAL!=='sell';
+if(!PORTAL){ $('#landing').hidden=false; $('#intro').hidden=true; $('#view').hidden=true; document.title='ListingLens'; }
+else {
+  $('#p-'+PORTAL).setAttribute('aria-current','page');
+  document.querySelector('nav.modes').hidden = PORTAL!=='sell';
+  document.title = PORTAL==='shop' ? 'Check a listing · ListingLens' : 'Seller tools · ListingLens';
+  setMode(PORTAL==='shop' ? 'shop' : 'create'); drawHistory();
+}
+</script>
+<script src="/static/ui.js"></script>
+</body>
+</html>

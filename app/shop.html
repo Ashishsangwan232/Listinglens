@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a listing · ListingLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--indigo:#1D2B4F;--indigo2:#25365F;--chambray:#E6ECF5;--paper:#F4F6FA;--card:#FFFFFF;--line:#D9E0EC;--ink:#16203A;--muted:#5A6684;
+  --mark:#D6246E;--ok:#1F7A55;--warn:#A4610E;--bad:#C0352B;--focus:#3D6BE0;--hl:#FFE7A3;--okbg:#E3F3EC;--warnbg:#FBF0DF;--badbg:#FBE7E5;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--body:"Source Sans 3",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-theme=dark]{--indigo:#0B1228;--indigo2:#16203F;--chambray:#1B2747;--paper:#0F1730;--card:#16213F;--line:#283862;--ink:#E6ECF5;--muted:#9FAACB;
+  --mark:#FF5C9A;--ok:#4CC28C;--warn:#F0B44C;--bad:#FF7A6E;--focus:#8EA8FF;--hl:#5A4A12;--okbg:#173A2F;--warnbg:#3B2E14;--badbg:#3F1D21}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
+body{font:16px/1.5 var(--body);color:var(--ink);background:var(--paper);min-height:100vh}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}button,input,textarea,select{font:inherit;color:inherit}img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em}h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px 28px;background:color-mix(in srgb,var(--indigo) 92%,transparent);backdrop-filter:blur(12px);color:#E6ECF5}
+.brand{display:flex;align-items:center;gap:10px;color:#F4F6FA;font:700 19px var(--display);text-decoration:none}
+.bar .spacer{flex:1}.bar a,.bar button{color:#E6ECF5}.bar .lnk{border:1px solid rgba(255,255,255,.2);background:none;border-radius:8px;padding:5px 11px;cursor:pointer;text-decoration:none;font-size:14px}
+.hero{padding:34px 28px 8px;max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0 0 6px}.hero p{color:var(--muted);margin:0;max-width:720px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 28px 80px;display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}.form{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.form{position:sticky;top:76px}
+label.f{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}.hint{color:var(--muted);font-size:14px}
+input[type=text],input[type=url],textarea,select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:90px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--indigo);color:#fff;text-decoration:none}
+.btn.primary{background:linear-gradient(135deg,#3D6BE0,#5B4FE0)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.small{padding:6px 11px;font-size:14px}
+.btn.full{width:100%;margin-top:16px;padding:13px}.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.drag{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 6%,transparent)}
+.drop img{max-height:120px;margin:0 auto 6px;border-radius:8px;object-fit:contain}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--chambray);color:var(--ink)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.report{display:grid;gap:18px}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--v) 12%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--v) 35%,var(--line))}
+.verdict .big{font:700 clamp(26px,3vw,34px)/1.1 var(--display);color:var(--v);margin:4px 0}
+.ring{position:relative;width:132px;height:132px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 34px var(--display)}
+.ring b small{font:600 13px var(--body);color:var(--muted);display:block;margin-top:-6px}
+.reasons{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.reasons li{display:flex;gap:8px;align-items:flex-start}
+.reasons i{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.reasons .good i{background:var(--ok)}.reasons .warn i{background:#D9921F}.reasons .bad i{background:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:1180px){.grid2{grid-template-columns:1fr}}
+.photo{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.photo img{width:100%;aspect-ratio:1;object-fit:contain}
+.photo .heat{position:absolute;inset:0;opacity:0;transition:opacity .3s}.photo.on .heat{opacity:1}
+.sentbar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--chambray);margin:8px 0}.sentbar i{display:block;height:100%}
+.aspects{display:grid;gap:8px;margin-top:10px}.asp{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:14px}
+.asp .b{height:8px;border-radius:6px;background:var(--badbg);overflow:hidden}.asp .b i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.asp .v{text-align:right;font-weight:600}.asp .v.good{color:var(--ok)}.asp .v.poor{color:var(--bad)}.asp .v.mixed{color:var(--warn)}
+.quote{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;font-size:14px;color:var(--muted)}.quote.pos{border-color:var(--ok)}.quote.neg{border-color:var(--bad)}
+.meter{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--ok),#E0B33A 50%,var(--bad));margin:16px 0 6px}
+.meter b{position:absolute;top:-5px;width:4px;height:20px;border-radius:3px;background:var(--ink);transform:translateX(-2px);transition:left 1s cubic-bezier(.22,1,.36,1)}
+.meter-l{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.sig{display:flex;gap:8px;font-size:14px;margin:6px 0}.sig .k{font-weight:600;min-width:62px;color:var(--muted)}
+.qlist{counter-reset:q;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.qlist li{counter-increment:q;display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.qlist li::before{content:counter(q);flex:none;width:22px;height:22px;border-radius:50%;background:var(--indigo);color:#fff;font:700 12px var(--display);display:grid;place-items:center}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.error{background:var(--badbg);color:var(--bad);border-radius:10px;padding:12px}
+.saved li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.saved ul{list-style:none;margin:8px 0 0;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.best{outline:2px solid var(--ok);outline-offset:-2px;border-radius:8px}
+.empty{text-align:center;padding:40px 24px}.empty svg{margin:0 auto 12px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mchips span{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:999px;background:var(--chambray);font-size:13px}
+.mchips button{border:0;background:none;cursor:pointer;width:22px;height:22px;border-radius:50%;color:var(--muted)}.mchips button:hover{background:var(--line)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.mtile{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.mtile.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.mtile.warn{border-color:color-mix(in srgb,#D9921F 45%,var(--line))}
+.mimg{position:relative;background:#fff;aspect-ratio:4/3}.mimg img{width:100%;height:100%;object-fit:contain}
+.mimg img.mheat{position:absolute;inset:0;opacity:0;transition:opacity .3s}.mimg img.mheat.on{opacity:1}
+.hbtns{display:flex;flex-wrap:wrap;gap:6px}.hbtns .btn[aria-pressed=true]{background:var(--chambray);border-color:var(--focus)}
+.mbadge{position:absolute;left:8px;top:8px;background:rgba(22,32,58,.82);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600}
+.mtile figcaption{padding:10px 12px 12px;display:grid;gap:6px;font-size:14px}.mtile figcaption p{margin:0}
+.frames{display:flex;gap:6px}.frames span{position:relative;flex:1;border-radius:8px;overflow:hidden;border:2px solid transparent;background:#fff}
+.frames span.dmg{border-color:var(--bad)}.frames img{width:100%;aspect-ratio:1;object-fit:cover}.frames b{position:absolute;right:3px;bottom:2px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:0 4px;border-radius:4px}
+.said{background:var(--paper);border-radius:10px;padding:8px 10px}
+.toast{position:fixed;bottom:22px;left:50%;background:var(--indigo);color:#fff;padding:11px 16px;border-radius:12px;z-index:60}
+</style>
+<link rel="stylesheet" href="/static/ui.css">
+<link rel="stylesheet" href="/static/theme.css">
+</head>
+<body data-page="shop">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="bar">
+  <a class="brand" href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="7.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.7 16.7 23 23" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M11 6.4l1.2 3.4 3.4 1.2-3.4 1.2L11 15.6l-1.2-3.4-3.4-1.2 3.4-1.2z" class="logo-spark"/></svg>ListingLens</a>
+  <span class="pill role">Shopper</span><div class="spacer"></div>
+  <span id="who" class="hint"></span><a class="lnk" id="to-sell" href="/sell" hidden>Seller dashboard</a>
+  <button class="lnk" type="button" id="theme">Dark</button><button class="lnk" type="button" id="logout">Log out</button>
+</header>
+<section class="hero"><h1>Is this listing what it claims to be?</h1>
+  <p>Paste a product link or its details. You get one verdict built from the photo, the reviews, the price and the listing's own claims, with the reasons and questions to ask the seller.</p></section>
+<div class="wrap">
+  <form class="card form" id="f" novalidate>
+    <div class="tabs-x" id="mode"><button type="button" data-tab="before" aria-selected="true">Before you buy</button><button type="button" data-tab="after" aria-selected="false">After it arrived</button></div>
+    <div class="bmcard" style="border:1px dashed var(--line);border-radius:12px;padding:12px;margin:14px 0 4px">
+      <b>One click from Amazon or Flipkart</b>
+      <p class="hint" style="margin:4px 0 8px">Big marketplaces block apps from reading their pages. This button sends the page you're looking at from your own browser, with its photos and reviews.</p>
+      <a class="bm" id="bm" href="#" title="Drag me to your bookmarks bar">⭐ Check with ListingLens</a>
+      <ol><li>Drag the button above onto your bookmarks bar (press Ctrl+Shift+B if you can't see the bar).</li>
+        <li>Open any product page on Amazon, Flipkart or another shop.</li><li>Click the bookmark. The report opens here.</li></ol></div>
+    <label class="f" for="url">Product link</label><input type="url" id="url" placeholder="amazon.in/… flipkart.com/… or any shop" autocomplete="off">
+    <p class="hint" style="margin:6px 0 0">Big marketplaces sometimes block automatic reading. If that happens, fill in the details below instead.</p>
+    <details id="manual" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Or enter the details yourself</summary>
+      <label class="f" for="title">Product title</label><input type="text" id="title" placeholder="e.g. Woodland Men Brown Casual Shoes">
+      <div class="g2"><div><label class="f" for="price">Price ₹</label><input type="text" id="price" inputmode="decimal" placeholder="1,899"></div><div><label class="f" for="mrp">MRP ₹</label><input type="text" id="mrp" inputmode="decimal" placeholder="3,999"></div></div>
+      <label class="f" for="desc">Description <span class="hint">(optional)</span></label><textarea id="desc" rows="3" placeholder="Paste the description: it's checked for claims like “genuine leather”."></textarea>
+      <label class="f">Listing photo</label><div class="drop" id="d-list" tabindex="0" role="button">Drop the listing's photo here, or click to choose</div><input type="file" id="in-list" accept="image/*" hidden>
+    </details>
+    <div id="received-box" hidden><label class="f">Photo of what you received</label><div class="drop" id="d-recv" tabindex="0" role="button">Take or choose a photo of the item you received</div><input type="file" id="in-recv" accept="image/*" capture="environment" hidden>
+      <p class="hint">Put it on a plain surface in good light. It's compared with what the listing says.</p></div>
+    <label class="f" for="reviews">Reviews <span class="hint">(optional, but they make the verdict much better)</span></label>
+    <textarea id="reviews" rows="5" placeholder="Copy a few reviews from the product page and paste them here, one per paragraph. Star ratings and dates are picked up automatically."></textarea>
+    <label class="f">Review photos &amp; videos <span class="hint">(optional)</span></label>
+    <div class="drop" id="d-media" tabindex="0" role="button">Drop photos or videos that customers posted with their reviews, or click to choose</div>
+    <input type="file" id="in-media" accept="image/*,video/*" multiple hidden><div class="mchips" id="media-list"></div>
+    <p class="hint" style="margin:6px 0 0">Photos in reviews on the page are picked up automatically when you use the ⭐ button. Videos can't be read from the page, so add saved or screen-recorded clips here (up to 3, under 150 MB each).</p>
+    <button class="btn primary full" id="go" type="submit" data-magnetic>Check this listing</button>
+    <div class="saved" id="saved"></div>
+  </form>
+  <section id="out" aria-live="polite"><div class="card empty"><svg width="90" height="90" viewBox="0 0 90 90" fill="none" class="float" aria-hidden="true"><rect x="14" y="10" width="52" height="66" rx="8" fill="var(--chambray)"/><path d="M24 26h32M24 36h24M24 46h28" stroke="#9AA8C9" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="58" r="16" fill="#fff" stroke="var(--mark)" stroke-width="4"/><path d="M53 58l5 5 9-10" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Your report appears here</h2><p class="hint">It checks: does the photo match the title? What do reviews say? Is the photo real or AI-made? Is the price sensible? Are the claims believable?</p></div></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/ui.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={mode:'before',list:null,recv:null,last:null,pick:new Set(),media:[],page:null};
+async function api(path,opts={}){ const r=await fetch(path,opts); if(r.status===401){ location.href='/login?next=/shop&role=shopper'; throw new Error('Please log in.'); }
+  let j={}; try{j=await r.json()}catch(e){} if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:`Request failed (${r.status})`); return j; }
+function setTheme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'Light':'Dark';try{localStorage.setItem('lc-theme',t)}catch(e){}}
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+try{setTheme(localStorage.getItem('lc-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){}
+$('#logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.href='/';};
+function picker(drop,input,key){ const set=f=>{ if(!f||!f.type.startsWith('image/')) return; S[key]=f; drop.innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">${esc(f.name)} · <u>change</u>`; };
+  drop.onclick=()=>input.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();} };
+  input.onchange=()=>set(input.files[0]); drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}; drop.ondragleave=()=>drop.classList.remove('drag');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');set(e.dataTransfer.files[0]);}; }
+picker($('#d-list'),$('#in-list'),'list'); picker($('#d-recv'),$('#in-recv'),'recv');
+const isVid=f=>f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name);
+function addMedia(files){ let skipped=0;
+  for(const f of files){ if(!(f.type.startsWith('image/')||isVid(f))){skipped++;continue;}
+    const v=isVid(f), nv=S.media.filter(isVid).length, np=S.media.length-nv;
+    if(f.size>(v?150:12)*1024*1024){ UI.toast(`“${f.name}” is too big (${v?'videos under 150 MB':'photos under 12 MB'}).`,{type:'error'}); continue; }
+    if(v?nv>=3:np>=8){ UI.toast(v?'Up to 3 videos.':'Up to 8 photos.',{type:'error'}); continue; }
+    if(!S.media.some(m=>m.name===f.name&&m.size===f.size)) S.media.push(f); }
+  if(skipped) UI.toast('Only photos and videos can be added.',{type:'error'}); drawMedia(); }
+function drawMedia(){ $('#media-list').innerHTML=S.media.map((f,i)=>`<span>${isVid(f)?'🎥':'📷'} ${esc(f.name.length>26?f.name.slice(0,23)+'…':f.name)} <span class="hint">${(f.size/1048576).toFixed(1)} MB</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
+  $$('#media-list [data-rm]').forEach(b=>b.onclick=()=>{ S.media.splice(+b.dataset.rm,1); drawMedia(); }); }
+{ const d=$('#d-media'), inp=$('#in-media'); d.onclick=()=>inp.click(); d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();} };
+  inp.onchange=()=>{ addMedia([...inp.files]); inp.value=''; if(S.resubmit&&S.media.length){ S.resubmit=false; $('#f').requestSubmit(); } };
+  d.ondragover=e=>{e.preventDefault();d.classList.add('drag')}; d.ondragleave=()=>d.classList.remove('drag');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('drag');addMedia([...e.dataTransfer.files]);}; }
+UI.tabs($('#mode'),t=>{ S.mode=t; $('#received-box').hidden=t!=='after'; $('#go').textContent=t==='after'?'Compare with the listing':'Check this listing'; });
+const ring=(score,col)=>{ const r=56,c=2*Math.PI*r; return `<div class="ring" role="img" aria-label="Trust score ${score} out of 100"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--chambray)" stroke-width="11"/><circle cx="66" cy="66" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}"/></svg><b>${score}<small>trust</small></b></div>`; };
+const VCOL={good:'var(--ok)',warn:'#D9921F',bad:'var(--bad)'};
+const MATCH={same:'ok',stock:'warn',different:'bad',colour:'bad',unlike:'warn',unsure:'',na:''};
+const DMG={likely:['bad','Possible damage'],maybe:['warn','Maybe damaged'],none:['ok','No damage seen']};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+function mediaTile(it){ const d=DMG[it.damage?.verdict_id], m=it.match||{}, rv=it.review, sp=it.speech;
+  const flag=(it.damage?.verdict_id==='likely'||['different','colour'].includes(m.verdict_id))?'bad':(it.contradiction||m.verdict_id==='stock'||it.ai?.verdict_id==='ai'||it.damage?.verdict_id==='maybe')?'warn':'';
+  const badge=(it.kind==='video'?'🎥 ':'📷 ')+(it.source==='page'?'Review '+it.kind:'Your '+it.kind)+(rv?.rating?` · ${rv.rating.toFixed(0)}★`:'')+(it.kind==='video'&&it.duration_s?` · ${mmss(it.duration_s)}`:'');
+  const H=it.heat||{}, hk=Object.keys(H).filter(k=>H[k]);
+  const HL={damage:'Where it sees damage',match:'What matches the listing'};
+  return `<figure class="mtile ${flag}"><div class="mimg">${it.thumb?`<img src="data:image/jpeg;base64,${it.thumb}" alt="${esc(it.name||'Customer '+it.kind)}">`:''}${hk.map(k=>`<img class="mheat" data-h="${k}" src="data:image/jpeg;base64,${H[k]}" alt="${HL[k]} heatmap">`).join('')}<span class="mbadge">${esc(badge)}</span></div><figcaption>
+
+    <div class="row" style="gap:6px">${m.label&&m.verdict_id!=='na'?`<span class="pill ${MATCH[m.verdict_id]||''}">${esc(m.label)}</span>`:m.label?`<span class="pill">${esc(m.label)}</span>`:''}${d?`<span class="pill ${d[0]}">${d[1]}</span>`:''}${it.ai&&it.ai.verdict_id==='ai'?`<span class="pill warn">Maybe AI-made</span>`:''}</div>
+    ${m.detail?`<p class="hint">${esc(m.detail)}</p>`:''}
+    ${it.damage?.kind&&it.damage.verdict_id!=='none'?`<p>Possible problem: <b>${esc(it.damage.kind)}</b>${it.kind==='video'&&it.damage.frames?` <span class="hint">(${it.damage.frames} of ${it.frames_checked} frames)</span>`:''}</p>`:''}
+    ${hk.length?`<div class="hbtns">${hk.map(k=>`<button class="btn ghost small" type="button" data-mh="${k}" aria-pressed="false">${k==='damage'?'🔥':'🎯'} ${HL[k]}</button>`).join('')}</div>
+      <p class="hint mhint" hidden>${it.kind==='video'&&it.heat_frame_t!=null?`Frame at ${mmss(it.heat_frame_t)}. `:''}Red = the parts that raised the score most (we hide each part of the photo in turn and see how much the score drops).</p>`:''}
+    ${it.contradiction?`<p class="note">${esc(it.contradiction)}</p>`:''}${it.backs_up?`<p class="hint">✓ ${esc(it.backs_up)}</p>`:''}
+    ${rv?.text?`<p class="quote ${rv.rating>=4?'pos':rv.rating&&rv.rating<=2?'neg':''}">“${esc(rv.text)}”</p>`:''}
+    ${it.frames?.length>1?`<div class="frames" aria-label="Frames checked">${it.frames.map(f=>`<span class="${f.damage?'dmg':''}"><img src="data:image/jpeg;base64,${f.thumb}" alt="Frame at ${mmss(f.t)}"><b>${mmss(f.t)}</b></span>`).join('')}</div>`:''}
+    ${it.kind==='video'?(sp?.text?`<div class="said"><b>🗣 What they say</b> <span class="hint">${esc(sp.language||'')}${sp.translated?', translated to English':''}</span>
+        ${sp.label?` <span class="pill ${sp.label==='positive'?'ok':sp.label==='negative'?'bad':'warn'}">${esc(sp.label)}</span>`:''}<p style="margin-top:4px">“${esc(sp.text.length>320?sp.text.slice(0,317)+'…':sp.text)}”</p></div>`
+      :`<p class="hint">🗣 ${esc(sp?.error||'No speech read.')}</p>`):''}
+    ${it.error?`<p class="note">${esc(it.error)}</p>`:''}
+  </figcaption></figure>`; }
+function mediaCard(md){ const add=`<button class="btn ghost small" type="button" id="add-media">＋ Add photos or videos</button>`;
+  if(!md?.available) return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Customer photos &amp; videos</h3>${add}</div>
+    <p class="hint" style="margin:8px 0 0">No review photos or videos were checked. Customers' own photos are the best way to see what actually arrives: we check whether they show the same product, any damage, the seller's own photo passed off as a customer's, and what people say in their videos.</p></div>`;
+  const c=md.counts||{}, cls=md.verdict_id==='good'?'ok':md.verdict_id==='bad'?'bad':'warn';
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Customer photos &amp; videos</h3>${add}</div>
+    <p style="margin:8px 0 0"><span class="pill ${cls}">${esc(md.verdict)}</span> <span class="hint">${md.photos} photo${md.photos===1?'':'s'}${md.videos?` · ${md.videos} video${md.videos===1?'':'s'}`:''} checked${c.speech?` · speech read from ${c.speech}`:''}</span></p>
+    ${md.reasons?.length?`<ul class="reasons">${md.reasons.map(x=>`<li class="${x.kind}"><i>${x.kind==='good'?'✓':x.kind==='bad'?'!':'•'}</i><span>${esc(x.text)}</span></li>`).join('')}</ul>`:''}
+    <div class="mgrid">${md.items.map(mediaTile).join('')}</div>
+    ${(md.notes||[]).map(n=>`<p class="note" style="margin-top:10px">${esc(n)}</p>`).join('')}
+    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">How these checks work</summary><p class="hint" style="margin:6px 0 0">${esc(md.method||'')}</p></details></div>`; }
+function draw(r){ S.last=r; const t=r.trust, col=t.score>=70?'var(--ok)':t.score>=45?'#D9921F':'var(--bad)';
+  const ph=r.photo, rc=r.received, rv=r.reviews, ai=r.ai_photo, pr=r.price, L=r.listing;
+  const photoCard=(p,label,img)=>p?`<div class="card"><h3>${label}</h3><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap">
+      ${img?`<div class="photo" id="ph-${label.length}" style="width:160px;flex:none"><img src="${img}" alt="">${p.explanation?.heatmap_png_base64?`<img class="heat" src="data:image/png;base64,${p.explanation.heatmap_png_base64}" alt="Where the model looked">`:''}</div>`:''}
+      <div><p style="margin:0 0 6px"><span class="pill ${p.status==='match'?'ok':p.status==='mismatch'?'bad':'warn'}">${p.status==='match'?(p.type_sure===false?'Probably matches':'Matches the title'):p.status==='mismatch'?'Doesn\'t match the title':'Not sure'}</span>
+        <span class="hint">match score ${(p.match_score*100).toFixed(0)}%</span></p>
+        ${(p.conflicts||[]).map(c=>`<p style="margin:4px 0">${esc(c.message)}</p>`).join('')}${(p.warnings||[]).map(w=>`<p class="note" style="margin:6px 0">${esc(w.message)}</p>`).join('')}
+        ${p.reason?`<p class="hint" style="margin:4px 0">${esc(p.reason)}</p>`:''}
+        <p class="hint" style="margin:6px 0">Our model sees: ${['articleType','baseColour','gender'].map(k=>esc(p.predicted_attributes[k].label||p.predicted_attributes[k].value+' (not sure)')).join(' · ')}</p>
+        ${p.explanation?.heatmap_png_base64?`<button class="btn ghost small" type="button" data-heat="ph-${label.length}">Show where the model looked</button>`:''}</div></div></div>`:'';
+  const listImg=S.list?URL.createObjectURL(S.list):(L.image_b64?`data:image/jpeg;base64,${L.image_b64}`:null);
+  $('#out').innerHTML=`<div class="report">
+    <div class="card verdict" style="--v:${col}">${ring(t.score,col)}<div><span class="pill ${t.score>=70?'ok':t.score>=45?'warn':'bad'}">${esc(t.label)}</span>
+      <div class="big">${esc(t.recommendation)}</div><p class="hint" style="margin:0">${esc(L.title||'')}${L.price?` · ₹${Number(L.price).toLocaleString('en-IN')}`:''}</p>
+      <ul class="reasons">${t.reasons.map(x=>`<li class="${x.kind}"><i>${x.kind==='good'?'✓':x.kind==='bad'?'!':'•'}</i><span>${esc(x.text)}</span></li>`).join('')}</ul></div></div>
+    ${r.notes?.length?r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join(''):''}
+    <div class="grid2">${photoCard(ph,'Photo vs title',listImg||(ph?.checked_image?`data:image/jpeg;base64,${ph.checked_image}`:null))}${photoCard(rc,'What you received vs the listing',rc?.checked_image?`data:image/jpeg;base64,${rc.checked_image}`:null)}
+    ${rv?.available?`<div class="card"><h3>What reviews say</h3><p style="margin:0"><span class="pill ${rv.verdict_id==='buy'?'ok':rv.verdict_id==='avoid'?'bad':rv.verdict_id==='rating_only'?'':'warn'}">${esc(rv.verdict)}</span>
+        <span class="hint">${rv.count?`${rv.count} review${rv.count===1?'':'s'} read`:'No written reviews found'}${rv.avg_rating?` · average ${rv.avg_rating.toFixed(1)}★`:''}${rv.summary?.count?` from ${Number(rv.summary.count).toLocaleString('en-IN')} ratings`:''}${rv.count?` · ${rv.engine==='trained model'?'trained sentiment model':'built-in sentiment reader'}`:''}</span></p>
+      ${rv.verdict_id==='rating_only'?`<p class="hint" style="margin:8px 0 0">${esc(rv.reasons[0])}</p>`:''}
+      ${rv.count?`<div class="sentbar" title="${rv.positive} positive, ${rv.mixed} mixed, ${rv.negative} negative"><i style="width:${rv.positive/rv.count*100}%;background:var(--ok)"></i><i style="width:${rv.mixed/rv.count*100}%;background:#E0B33A"></i><i style="width:${rv.negative/rv.count*100}%;background:var(--bad)"></i></div>
+        <p class="hint" style="margin:0">${rv.positive} positive · ${rv.mixed} mixed · ${rv.negative} negative</p>`:''}
+      ${rv.aspects.length?`<div class="aspects pbar">${rv.aspects.slice(0,7).map(a=>{const tot=a.pos+a.neg||1;return `<div class="asp"><span>${esc(a.label)}</span><div class="b"><i style="width:${a.pos/tot*100}%"></i></div><span class="v ${a.verdict}">${a.verdict==='good'?'👍 good':a.verdict==='poor'?'👎 poor':'mixed'}</span></div>`}).join('')}</div>`:''}
+      ${rv.signals.length?`<p class="note" style="margin-top:12px"><b>Some reviews look suspicious.</b> ${rv.signals.map(esc).join(' ')}</p>`:''}
+      ${[...rv.examples.positive.map(e=>`<p class="quote pos">${e.source==='video'?'🎥 ':''}“${esc(e.text)}”</p>`),...rv.examples.negative.map(e=>`<p class="quote neg">${e.source==='video'?'🎥 ':''}“${esc(e.text)}”</p>`)].join('')}
+      <p class="hint" style="margin-top:8px">${esc(rv.note)}</p></div>`
+      :`<div class="card"><h3>What reviews say</h3><p class="hint">${esc(rv?.message||'No reviews analysed.')} Paste a few reviews in the form for a buy / think twice / avoid verdict.</p></div>`}
+    ${ai?`<div class="card"><h3>Is the photo real?</h3><p style="margin:0"><span class="pill ${ai.verdict_id==='real'?'ok':ai.verdict_id==='ai'?'bad':'warn'}">${esc(ai.verdict)}</span></p>
+      <div class="meter"><b style="left:${(ai.probability_ai*100).toFixed(0)}%"></b></div><div class="meter-l"><span>Real photo</span><span>Can't tell</span><span>AI-generated</span></div>
+      ${ai.signals.map(sg=>`<div class="sig"><span class="k">${{metadata:'File',pixels:'Pixels',model:'Detector'}[sg.signal]||sg.signal}</span><span>${esc(sg.text)}</span></div>`).join('')}
+      <p class="hint">${esc(ai.note)}</p></div>`:''}
+    <div class="card"><h3>Price check</h3>${pr.price?`<p style="margin:0;font:700 26px var(--display)">₹${Number(pr.price).toLocaleString('en-IN')}${pr.mrp?` <s class="hint" style="font:400 16px var(--body)">₹${Number(pr.mrp).toLocaleString('en-IN')}</s>`:''}${pr.discount_pct?` <span class="pill ok">${pr.discount_pct.toFixed(0)}% off</span>`:''}</p>`:'<p class="hint">No price given.</p>'}
+      ${pr.flags.length?pr.flags.map(f=>`<p class="note" style="margin-top:8px">${esc(f.text)}</p>`).join(''):pr.price?'<p class="hint">Nothing unusual about the price or discount.</p>':''}
+      ${r.claims?.length?`<h3 style="margin-top:14px">Claims in the listing</h3>${r.claims.slice(0,4).map(c=>`<p style="margin:4px 0"><span class="pill ${c.severity==='critical'?'bad':c.severity==='warning'?'warn':''}">${c.severity==='critical'?'Contradicted':c.severity==='warning'?'Stronger than the details':'Unverified'}</span> “${esc(c.quote)}” <span class="hint">${esc(c.message)}</span></p>`).join('')}`:''}
+      ${r.reuse?.matches?.length?`<h3 style="margin-top:14px">Photo seen elsewhere</h3><p class="hint">This exact photo was also seen on ${r.reuse.matches.map(m=>`“${esc(m.title)}”`).join(', ')}. Sellers sometimes copy photos instead of photographing their own stock.</p>`:''}</div>
+    </div>
+    ${mediaCard(r.media)}
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Questions to ask the seller</h3><button class="btn ghost small" type="button" id="copy-q">Copy questions</button></div>
+      <ol class="qlist">${r.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>
+    <p class="hint" style="text-align:center">Checked in ${(r.latency_ms/1000).toFixed(1)} s. Saved to your checks below the form, so you can compare it with other listings.</p></div>`;
+  $$('[data-heat]').forEach(b=>b.onclick=()=>{ const el=$('#'+b.dataset.heat), on=!el.classList.contains('on'); el.classList.toggle('on',on); b.textContent=on?'Hide the heatmap':'Show where the model looked'; });
+  $('#copy-q').onclick=async()=>{ try{ await navigator.clipboard.writeText(r.questions.map((q,i)=>`${i+1}. ${q}`).join('\n')); UI.toast('Questions copied'); }catch(e){ UI.toast('Copying isn\'t allowed here.',{type:'error'}); } };
+  $('#add-media').onclick=()=>{ S.resubmit=true; $('#in-media').click(); };
+  $$('[data-mh]').forEach(b=>b.onclick=()=>{ const fig=b.closest('.mtile'), k=b.dataset.mh, on=b.getAttribute('aria-pressed')!=='true';
+    fig.querySelectorAll('[data-mh]').forEach(x=>x.setAttribute('aria-pressed','false')); fig.querySelectorAll('.mheat').forEach(x=>x.classList.remove('on'));
+    if(on){ b.setAttribute('aria-pressed','true'); fig.querySelector(`.mheat[data-h="${k}"]`).classList.add('on'); }
+    fig.querySelector('.mhint').hidden=!on; });
+  if(t.score>=80) UI.celebrate($('.verdict'));
+}
+$('#f').onsubmit=async e=>{ e.preventDefault(); const url=$('#url').value.trim(), title=$('#title').value.trim(), reviews=$('#reviews').value.trim();
+  if(!url&&!title&&!S.list&&!reviews&&!S.media.length){ UI.toast('Paste a product link, or open “enter the details yourself”.',{type:'error'}); $('#url').focus(); return; }
+  if(S.mode==='after'&&!S.recv){ UI.toast('Add a photo of the item you received.',{type:'error'}); return; }
+  const fd=new FormData(); fd.append('url',url); fd.append('title',title); fd.append('description',$('#desc').value); fd.append('price',$('#price').value); fd.append('mrp',$('#mrp').value); fd.append('reviews',reviews);
+  if(S.list) fd.append('listing_image',S.list); if(S.mode==='after'&&S.recv) fd.append('received_image',S.recv);
+  S.media.forEach(f=>fd.append('review_media_files',f));
+  const usePage=S.page&&url&&url===S.page.url; if(usePage) fd.append('page_file',new Blob([S.page.html],{type:'text/html'}),'page.html');
+  const nv=S.media.filter(isVid).length;
+  const b=$('#go'); b.disabled=true; const steps=[url?'Reading the product page':'Reading the details you entered','Checking the photo against the title with our model','Looking for signs of an AI-made or reused photo',reviews||url?'Reading the reviews':'Checking the price and claims','Putting the verdict together'];
+  if(S.mode==='after') steps.splice(2,0,'Comparing what you received with the listing');
+  if(S.media.length||usePage) steps.splice(steps.length-1,0,nv?'Checking customer photos and video frames':'Checking customer photos');
+  if(nv) steps.splice(steps.length-1,0,'Listening to what customers say in the videos');
+  const pr=UI.progress($('#out'),steps,{estimate:(url?7000:3500)+(S.mode==='after'?5000:0)+(S.media.length-nv)*1500+nv*25000+(usePage?6000:0),title:'Checking the listing'});
+  try{ const r=await api('/api/shop/analyse',{method:'POST',body:fd}); pr.done(); await new Promise(r=>setTimeout(r,300)); draw(r); loadSaved(); $('#out').scrollIntoView({behavior:'smooth',block:'start'}); }
+  catch(x){ pr.fail(); $('#out').innerHTML=`<p class="error" role="alert">${esc(x.message)}</p>`; if(/link|read/i.test(x.message)) $('#manual').open=true; }
+  finally{ b.disabled=false; } };
+async function loadSaved(){ try{ const list=await api('/api/shop/saved'); if(!list.length){ $('#saved').innerHTML=''; return; }
+  $('#saved').innerHTML=`<h3 style="margin:22px 0 0">Your checks</h3><p class="hint" style="margin:2px 0 0">Tick two or three to compare them side by side.</p><ul>${list.slice(0,8).map(i=>`<li><input type="checkbox" data-id="${i.id}" ${S.pick.has(i.id)?'checked':''} aria-label="Compare ${esc(i.title)}"><span style="flex:1">${esc(i.title)}</span><span class="pill ${i.score>=70?'ok':i.score>=45?'warn':'bad'}">${i.score}</span></li>`).join('')}</ul>
+    <button class="btn ghost small" type="button" id="cmp" style="margin-top:10px" ${S.pick.size>=2?'':'disabled'}>Compare selected</button>`;
+  $$('#saved [data-id]').forEach(cb=>cb.onchange=()=>{ const id=+cb.dataset.id; cb.checked?S.pick.add(id):S.pick.delete(id); if(S.pick.size>3){ S.pick.delete(id); cb.checked=false; UI.toast('Up to three at a time.',{type:'error'}); } $('#cmp').disabled=S.pick.size<2; });
+  $('#cmp').onclick=compare; }catch(e){} }
+async function compare(){ try{ const r=await api('/api/shop/compare?ids='+[...S.pick].join(',')); const it=r.items;
+  const row=(label,f)=>`<tr><th>${label}</th>${it.map(x=>`<td class="${x.id===r.best_id?'best':''}">${f(x)}</td>`).join('')}</tr>`;
+  $('#out').innerHTML=`<div class="card"><h2>Side by side</h2><p class="hint">${esc(r.summary)}</p><div style="overflow:auto"><table>
+    ${row('Listing',x=>`<b>${esc(x.listing.title||'Untitled')}</b>`)}${row('Trust',x=>`<span class="pill ${x.trust.score>=70?'ok':x.trust.score>=45?'warn':'bad'}">${x.trust.score} · ${esc(x.trust.label)}</span>`)}
+    ${row('Recommendation',x=>esc(x.trust.recommendation))}${row('Price',x=>x.listing.price?`₹${Number(x.listing.price).toLocaleString('en-IN')}${x.price?.discount_pct?` <span class="hint">(${x.price.discount_pct.toFixed(0)}% off)</span>`:''}`:'–')}
+    ${row('Photo vs title',x=>x.photo?.status?esc({match:'Matches',mismatch:'Doesn\'t match',unsure:'Not sure'}[x.photo.status]):'–')}
+    ${row('Reviews',x=>x.reviews?.verdict?`${esc(x.reviews.verdict)}${x.reviews.avg_rating?` · ${x.reviews.avg_rating.toFixed(1)}★`:''}`:'–')}
+    ${row('Photo real?',x=>esc(x.ai_photo?.verdict||'–'))}${row('Customer photos',x=>x.media?.verdict?`${esc(x.media.verdict)} <span class="hint">(${x.media.photos||0} photos${x.media.videos?`, ${x.media.videos} videos`:''})</span>`:'–')}${row('Main concerns',x=>x.trust.reasons.filter(z=>z.kind!=='good').slice(0,2).map(z=>esc(z.text)).join('<br>')||'None')}
+  </table></div></div>`; }catch(e){ UI.toast(e.message,{type:'error'}); } }
+UI.pageContext=()=>S.last?{verdict:S.last.trust.recommendation,trust_score:S.last.trust.score,reasons:S.last.trust.reasons.map(r=>r.text),
+  reviews:S.last.reviews?.verdict,photo_check:S.last.photo?.status,photo_real:S.last.ai_photo?.verdict,questions:S.last.questions}:{};
+$('#bm').href=UI.bookmarklet(location.origin+'/shop'); $('#bm').onclick=e=>{ e.preventDefault(); UI.toast('Drag this button to your bookmarks bar, then click it on a product page.'); };
+UI.receivePage(async d=>{ $('#url').value=d.url; S.page={url:d.url,html:d.html}; setTimeout(()=>shopCheckPage(d)); return 'Checking it now in ListingLens.'; });
+async function shopCheckPage(d){ const pr=UI.progress($('#out'),['Reading the page your browser sent','Checking the photo against the title with our model','Looking for signs of an AI-made or reused photo','Reading the reviews on the page','Checking photos customers posted','Putting the verdict together'],{estimate:14000,title:'Checking '+(new URL(d.url).hostname.replace('www.',''))});
+  try{ const r=await api('/api/shop/analyse-page',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:d.url,html:d.html,reviews:$('#reviews').value})});
+    pr.done(); await new Promise(x=>setTimeout(x,300)); draw(r); loadSaved(); }
+  catch(x){ pr.fail(); $('#out').innerHTML=`<p class="error" role="alert">${esc(x.message)}</p>`; } }
+(async()=>{ try{ const {user}=await api('/api/me'); if(!user){ location.href='/login?next=/shop&role=shopper'; return; }
+  $('#who').textContent=user.name; $('#to-sell').hidden=user.role!=='seller'; UI.assistant(); loadSaved(); }catch(e){} })();
+</script>
+</body>
+</html>

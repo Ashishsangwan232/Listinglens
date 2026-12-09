@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in · ListingLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--indigo:#1D2B4F;--chambray:#E6ECF5;--paper:#F4F6FA;--card:#fff;--line:#D5DDEA;--ink:#16203A;--muted:#5A6684;--mark:#D6246E;--bad:#C0352B;--focus:#3D6BE0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--body:"Source Sans 3",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-theme=dark]{--indigo:#0E1630;--chambray:#1B2747;--paper:#111A33;--card:#17223F;--line:#2A3961;--ink:#E6ECF5;--muted:#9FAACB;--mark:#FF5C9A;--bad:#FF7A6E;--focus:#8EA8FF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;font:17px/1.5 var(--body);color:var(--ink);background:var(--paper)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+aside{background:var(--indigo);color:#E6ECF5;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+aside a{color:#F4F6FA;text-decoration:none;font:700 22px var(--display);display:flex;gap:10px;align-items:center}
+aside h1{font:700 clamp(32px,3.4vw,48px)/1.08 var(--display);letter-spacing:-.02em;margin:0 0 14px;max-width:14ch}
+aside p{color:#C9D3E8;max-width:40ch;margin:0}
+main{display:grid;place-items:center;padding:40px 24px}
+.card{width:100%;max-width:420px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs button{flex:1;border:0;background:none;padding:12px;font:600 17px var(--body);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--mark)}
+fieldset{border:0;padding:0;margin:0 0 6px}
+legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roles label{border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:block}
+.roles input{position:absolute;opacity:0}
+.roles label:has(input:checked){border-color:var(--indigo);background:var(--chambray)}
+[data-theme=dark] .roles label:has(input:checked){border-color:#8EA8FF}
+.roles label:has(input:focus-visible){outline:3px solid var(--focus)}
+.roles b{display:block}.roles span{font-size:14px;color:var(--muted)}
+label.f{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:inherit}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+button.go{width:100%;margin-top:22px;border:0;border-radius:10px;padding:13px;background:var(--indigo);color:#fff;font:600 17px var(--body);cursor:pointer}
+[data-theme=dark] button.go{background:#3D5AA8}
+button.go:disabled{opacity:.6}
+.error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:10px;padding:10px 12px;margin-top:16px}
+.note{background:var(--chambray);border-radius:10px;padding:10px 12px;margin-bottom:18px;font-size:15px}
+@media(max-width:860px){body{grid-template-columns:1fr}aside{padding:28px 24px;gap:28px}}
+</style>
+<link rel="stylesheet" href="/static/ui.css">
+<link rel="stylesheet" href="/static/theme.css">
+</head>
+<body data-page="login">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<aside>
+  <a href="/"><svg class="logo" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="7.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.7 16.7 23 23" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M11 6.4l1.2 3.4 3.4 1.2-3.4 1.2L11 15.6l-1.2-3.4-3.4-1.2 3.4-1.2z" class="logo-spark"/></svg>ListingLens</a>
+  <div><h1 id="pitch">Listings that match the product</h1>
+    <p id="pitch-p">Shoppers check whether a listing's photo and description agree. Sellers audit, fix and create listings before customers see them.</p></div>
+  <p style="font-size:14px">Your account keeps your checks and audits private to you.</p>
+</aside>
+<main>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-login" aria-selected="true">Log in</button>
+      <button role="tab" id="t-signup" aria-selected="false">Create account</button>
+    </div>
+    <p class="note" id="switch-note" hidden>The seller tools need a seller account. Log in with one, or create one below.</p>
+    <form id="form" novalidate>
+      <fieldset id="role-set" hidden>
+        <legend>I want to</legend>
+        <div class="roles">
+          <label><input type="radio" name="role" value="shopper" checked><b>Shop</b><span>Check listings before or after buying</span></label>
+          <label><input type="radio" name="role" value="seller"><b>Sell</b><span>Audit, fix and create listings</span></label>
+        </div>
+      </fieldset>
+      <div id="name-field" hidden><label class="f" for="name">Your name</label><input id="name" type="text" autocomplete="name"></div>
+      <label class="f" for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label class="f" for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8">
+      <p class="hint" id="pw-hint" hidden>At least 8 characters.</p>
+      <div id="err" class="error" role="alert" hidden></div>
+      <button class="go" id="go" type="submit">Log in</button>
+    </form>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s), q=new URLSearchParams(location.search);
+try{document.documentElement.dataset.theme=localStorage.getItem('lc-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}
+let mode='login';
+const wantRole=q.get('role')==='seller'?'seller':q.get('role')==='shopper'?'shopper':null;
+if(wantRole) document.querySelector(`input[name=role][value=${wantRole}]`).checked=true;
+if(q.get('switch')) $('#switch-note').hidden=false;
+if(wantRole==='seller'){ $('#pitch').textContent='Seller tools'; $('#pitch-p').textContent='Audit listings, fix titles and claims, compare with competitors and check hundreds of listings at once.'; }
+function setMode(m){ mode=m; $('#t-login').setAttribute('aria-selected',m==='login'); $('#t-signup').setAttribute('aria-selected',m==='signup');
+  $('#role-set').hidden=$('#name-field').hidden=$('#pw-hint').hidden=m==='login';
+  $('#password').autocomplete=m==='login'?'current-password':'new-password';
+  $('#go').textContent=m==='login'?'Log in':'Create account'; $('#err').hidden=true; }
+$('#t-login').onclick=()=>setMode('login'); $('#t-signup').onclick=()=>setMode('signup');
+if(q.get('mode')==='signup') setMode('signup');
+$('#form').onsubmit=async e=>{ e.preventDefault(); const err=$('#err'); err.hidden=true;
+  const body={email:$('#email').value.trim(), password:$('#password').value};
+  if(mode==='signup'){ body.name=$('#name').value.trim(); body.role=document.querySelector('input[name=role]:checked').value; }
+  if(!body.email||!body.password){ err.textContent='Enter your email and password.'; err.hidden=false; return; }
+  $('#go').disabled=true;
+  try{ const r=await fetch(mode==='login'?'/api/login':'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok) throw new Error(j.detail||'Something went wrong. Try again.');
+    const role=j.user.role; let next=q.get('next');
+    if(!next || !next.startsWith('/') || next.startsWith('//')) next = role==='seller'?'/sell':'/shop';
+    if(next==='/sell' && role!=='seller') next='/shop';
+    location.href=next;
+  }catch(x){ err.textContent=x.message; err.hidden=false; } finally{ $('#go').disabled=false; } };
+</script>
+<script src="/static/ui.js"></script>
+</body>
+</html>
