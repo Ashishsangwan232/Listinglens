@@ -153,6 +153,8 @@ app/              FastAPI service + demo page
 tests/            offline end-to-end test on synthetic data
 ```
 
+Download the trained models from the v1.0 Release and extract them into runs/
+
 ## Run it
 
 ```bash
