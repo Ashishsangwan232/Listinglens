@@ -53,13 +53,31 @@ app.mount("/static", StaticFiles(directory=str(Path(__file__).resolve().parent /
 checker = None
 
 
+class _LazyChecker:
+    """Loads the model on first use instead of at start-up (LAZY_MODEL=1), for small hosts such as Render's free plan."""
+    def __init__(self):
+        import threading
+        self._c, self._lock = None, threading.Lock()
+
+    def loaded(self):
+        return self._c
+
+    def __getattr__(self, name):
+        if self._c is None:
+            with self._lock:
+                if self._c is None:
+                    self._c = Checker(MODEL_PATH)
+        return getattr(self._c, name)
+
+
 @app.on_event("startup")
 def _load():
     global checker
-    checker = Checker(MODEL_PATH)
+    checker = _LazyChecker() if os.getenv("LAZY_MODEL", "0") == "1" else Checker(MODEL_PATH)
     store.db()
     import threading
-    threading.Thread(target=enh.warm_up, daemon=True).start()        # models load in the background
+    if os.getenv("CLEANUP_WARMUP", "1") != "0":                      # background-removal models load in the background
+        threading.Thread(target=enh.warm_up, daemon=True).start()
     threading.Thread(target=listing.check_status, daemon=True).start()
     if os.getenv("REVIEW_MEDIA_WARMUP", "1") != "0":                 # CLIP for review photos (downloads once)
         threading.Thread(target=review_media.warm_up, daemon=True).start()
@@ -192,8 +210,9 @@ def me(request: Request):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": Path(MODEL_PATH).parent.name, "threshold": checker.threshold if checker else None,
-            "calibrated": checker.calibrated if checker else None,
+    c = checker.loaded() if isinstance(checker, _LazyChecker) else checker    # never loads the model just for a health check
+    return {"status": "ok", "model": Path(MODEL_PATH).parent.name, "threshold": c.threshold if c else None,
+            "calibrated": c.calibrated if c else None,
             "listing_engine": "gemini" if listing.gemini_available() else "template"}
 
 

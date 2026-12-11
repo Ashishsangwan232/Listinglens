@@ -1,0 +1,21 @@
+# Render Blueprint: New > Blueprint, pick this repo. Builds the Dockerfile on the free plan.
+services:
+  - type: web
+    name: listinglens
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # the free plan has 512 MB of memory: load the model on first use and skip start-up warm-ups
+      - key: LAZY_MODEL
+        value: "1"
+      - key: CLEANUP_WARMUP
+        value: "0"
+      - key: REVIEW_MEDIA_WARMUP
+        value: "0"
+      - key: REMBG_MODEL
+        value: u2netp
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false          # optional: Render asks for it when the Blueprint is created
