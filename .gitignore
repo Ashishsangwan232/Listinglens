@@ -22,4 +22,5 @@ runs/*
 # misc
 *.zip
 .vscode/
+.claude/
 Thumbs.db
